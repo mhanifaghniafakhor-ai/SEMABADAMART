@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEMBADAMART</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#fff;color:#000}
+
+/* HEADER */
+header{padding:15px;border-bottom:1px solid #eee}
+.logo{
+ display:flex;
+ justify-content:center;
+ margin-bottom:8px
+}
+.logo img{
+ height:32px;
+ max-width:140px;
+ object-fit:contain
+}
+
+/* SEARCH */
+.search-bar{
+ display:flex;
+ margin-bottom:10px
+}
+.search-bar input{
+ flex:1;
+ padding:10px;
+ border:1px solid #ccc;
+ border-radius:20px 0 0 20px
+}
+.search-bar button{
+ padding:10px 15px;
+ border:none;
+ background:#000;
+ color:#fff;
+ border-radius:0 20px 20px 0
+}
+
+/* CART INFO */
+.cart-info{
+ display:flex;
+ justify-content:space-between;
+ margin-bottom:10px
+}
+
+/* NAV */
+nav{
+ display:flex;
+ justify-content:space-around;
+ padding:10px 0;
+ border-top:1px solid #eee;
+ border-bottom:1px solid #eee
+}
+nav a{font-weight:bold;cursor:pointer}
+
+/* PAGE */
+.page{padding:15px}
+.hidden{display:none}
+
+/* HOME */
+.home img{
+ width:100%;
+ border-radius:10px;
+ margin-bottom:10px
+}
+
+/* SHOP */
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px
+}
+.product{
+ border:1px solid #eee;
+ padding:10px
+}
+.product img{width:100%}
+.product h4{font-size:14px;margin:5px 0}
+.price{font-weight:bold}
+
+/* CART */
+.cart-item{
+ border-bottom:1px solid #eee;
+ padding:8px 0
+}
+
+/* FORM */
+input,textarea{
+ width:100%;
+ padding:8px;
+ margin:5px 0;
+ border:1px solid #ccc
+}
+button{
+ background:#000;
+ color:#fff;
+ border:none;
+ padding:8px 12px;
+ margin-top:5px
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+  </div>
+
+  <div class="search-bar">
+    <input id="search" placeholder="Cari produk...">
+    <button onclick="searchProduct()">🔍</button>
+  </div>
+
+  <div class="cart-info">
+    <div onclick="openPage('cart')">🛒 My Cart (<span id="cartCount">0</span>)</div>
+  </div>
+</header>
+
+<nav>
+  <a onclick="openPage('home')">Home</a>
+  <a onclick="openPage('shop')">Shop</a>
+  <a onclick="openPage('cart')">Cart</a>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page home">
+  <img src="SSEMBADA.jpg">
+  <p>
+    Selamat datang di <b>SEMBADAMART</b>, toko serba ada dengan produk lengkap,
+    harga terjangkau, dan layanan cepat.
+  </p>
+</div>
+
+<!-- SHOP -->
+<div id="shop" class="page hidden">
+  <div class="grid" id="productList"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page hidden">
+  <h3>Keranjang Belanja</h3>
+  <div id="cartItems"></div>
+  <p><b>Total: Rp <span id="total">0</span></b></p>
+
+  <h3>Checkout</h3>
+  <input id="nama" placeholder="Nama Lengkap">
+  <textarea id="alamat" placeholder="Alamat Pengiriman"></textarea>
+  <input id="hp" placeholder="No HP">
+  <button onclick="checkout()">Pesan Sekarang</button>
+</div>
+
+<script>
+const products=[
+ {id:1,name:"tepung terigu",price:16000,img:"tepung.jpg"},
+ {id:2,name:"telur ayam 1kg",price:22000,img:"telur ayam.jpg"},
+ {id:3,name:"beras 5kg",price:50000,img:"beras.jpg"},
+ {id:4,name:"royco sapi 1 renceng",price:5000,img:"royco.jpg"},
+ {id:5,name:"minyak goreng sunco 2L",price:750000,img:"minyak.jpg"},
+ {id:6,name:"bumbu racik ayam goreng 1 renteng",price:23000,img:"racik.jpg"},
+ {id:7,name:"gula 500g",price:120000,img:"https://via.placeholder.com/300"},
+ {id:8,name:"kecap bango",price:520000,img:"https://via.placeholder.com/300"},
+ {id:9,name:"Dompet Kulit",price:180000,img:"https://via.placeholder.com/300"},
+ {id:10,name:"Kaos Polos",price:90000,img:"https://via.placeholder.com/300"},
+ {id:11,name:"Celana Jeans",price:250000,img:"https://via.placeholder.com/300"},
+ {id:12,name:"Jaket Hoodie",price:320000,img:"https://via.placeholder.com/300"}
+]
+
+let cart=[]
+
+function openPage(p){
+ document.querySelectorAll('.page')
+ .forEach(x=>x.classList.add('hidden'))
+ document.getElementById(p).classList.remove('hidden')
+}
+
+function render(list){
+ const box=document.getElementById('productList')
+ box.innerHTML=''
+ list.forEach(p=>{
+  box.innerHTML+=`
+   <div class="product">
+     <img src="${p.img}">
+     <h4>${p.name}</h4>
+     <div class="price">Rp ${p.price.toLocaleString()}</div>
+     <button onclick="addCart(${p.id})">Tambah</button>
+   </div>`
+ })
+}
+
+function searchProduct(){
+ const key=search.value.toLowerCase()
+ const f=products.filter(p=>p.name.toLowerCase().includes(key))
+ openPage('shop')
+ render(f)
+}
+
+function addCart(id){
+ const p=products.find(x=>x.id===id)
+ cart.push(p)
+ updateCart()
+ alert("Produk ditambahkan ke keranjang")
+}
+
+function updateCart(){
+ cartCount.innerText=cart.length
+ let html='',total=0
+ cart.forEach(p=>{
+  total+=p.price
+  html+=`<div class="cart-item">${p.name} - Rp ${p.price.toLocaleString()}</div>`
+ })
+ cartItems.innerHTML=html
+ document.getElementById('total').innerText=total.toLocaleString()
+}
+
+function checkout(){
+ if(cart.length==0){alert("Keranjang kosong");return}
+ if(!nama.value||!alamat.value||!hp.value){
+  alert("Lengkapi data");return
+ }
+ alert("Pesanan berhasil! Terima kasih.")
+ cart=[]
+ updateCart()
+ openPage('home')
+}
+
+render(products)
+</script>
+
+</body>
+</html>
